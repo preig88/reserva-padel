@@ -335,3 +335,16 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   color: var(--texto);
   resize: vertical;
 }
+
+/* Admin: vecinos / mensajes */
+.segmento { display: flex; gap: 8px; margin-bottom: 14px; }
+.segmento button { flex: 1; height: 40px; background: var(--blanco); border: 1px solid var(--borde); border-radius: 6px; font-size: 15px; font-weight: 600; }
+.segmento button.sel { background: var(--marino); border-color: var(--marino); color: #fff; }
+.punto { display: inline-block; min-width: 20px; height: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #c62828; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; vertical-align: 1px; }
+.mensaje.nuevo { border-left: 5px solid #c62828; }
+.mensaje-cabecera { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; }
+.mensaje-cabecera span { color: var(--suave); font-size: 13.5px; white-space: nowrap; }
+.mensaje-casa { margin-top: 2px; font-size: 14px; color: var(--suave); }
+.mensaje-texto { margin: 12px 0 14px; font-size: 16px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mensaje-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.mensaje-acciones .boton.pequeno { margin-top: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }

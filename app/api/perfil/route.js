@@ -19,6 +19,17 @@ export const GET = manejar(async (req) => {
       .eq('numero', perfil.numero),
   );
 
+  let mensajesSinLeer = 0;
+  if (esAdmin(user)) {
+    try {
+      mensajesSinLeer = await contar(
+        db.from('mensajes').select('id', { count: 'exact', head: true }).eq('leido', false),
+      );
+    } catch {
+      /* la tabla de mensajes todavía no existe */
+    }
+  }
+
   return json({
     nombre: perfil.nombre,
     email: user.email,
@@ -26,6 +37,7 @@ export const GET = manejar(async (req) => {
     numero: perfil.numero,
     reservasCasa: casa,
     esAdmin: esAdmin(user),
+    mensajesSinLeer,
   });
 });
 

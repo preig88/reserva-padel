@@ -76,7 +76,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (estado === 'dentro' && (pestana === 'perfil' || !perfil)) cargarPerfil();
+    if (estado === 'dentro' && (pestana === 'perfil' || pestana === 'admin' || !perfil)) cargarPerfil();
   }, [estado, pestana, perfil, cargarPerfil]);
 
   useEffect(() => {
@@ -118,6 +118,7 @@ export default function App() {
               onClick={() => setPestana(id)}
             >
               {texto}
+              {id === 'admin' && perfil.mensajesSinLeer > 0 && <span className="punto">{perfil.mensajesSinLeer}</span>}
             </button>
           ))}
         </nav>
@@ -130,7 +131,9 @@ export default function App() {
             quitar={(id) => setMis((l) => (l ? l.filter((r) => r.id !== id) : l))}
           />
         )}
-        {pestana === 'admin' && perfil.esAdmin && <TabAdmin />}
+        {pestana === 'admin' && perfil.esAdmin && (
+          <TabAdmin sinLeer={perfil.mensajesSinLeer} alCambiar={cargarPerfil} />
+        )}
         {pestana === 'perfil' && (
           <TabPerfil perfil={perfil} error={errorPerfil} instalar={instalar} alInstalar={pedirInstalar} />
         )}
