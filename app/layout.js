@@ -3,8 +3,18 @@ import './globals.css';
 export const metadata = {
   title: 'Pádel Tikal III y IV',
   description: 'Reserva de la pista de pádel de la urbanización',
-  icons: { icon: '/icon-192.png', apple: '/apple-touch-icon.png' },
+  applicationName: 'Pádel Tikal',
+  icons: {
+    icon: [
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   appleWebApp: { capable: true, title: 'Pádel Tikal', statusBarStyle: 'default' },
+  // Next.js 15 solo escribe «mobile-web-app-capable» (Android). Safari en iPhone necesita
+  // la etiqueta de Apple para abrir la web como app y no como acceso directo de Safari.
+  other: { 'apple-mobile-web-app-capable': 'yes' },
 };
 
 export const viewport = {
