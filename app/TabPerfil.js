@@ -149,7 +149,7 @@ function Contactar({ cerrar }) {
     return (
       <Hoja cerrar={cerrar}>
         <h2 className="confirmada">¡Mensaje enviado!</h2>
-        <p className="resumen">Gracias. Te responderemos al email de tu cuenta.</p>
+        <p className="resumen">Gracias. Lo leeremos y, si hace falta, te responderemos al email de tu cuenta.</p>
         <button className="boton" onClick={cerrar}>Cerrar</button>
       </Hoja>
     );
