@@ -11,14 +11,6 @@ const contar = async (consulta) => {
 // Datos del vecino y algunas estadísticas
 export const GET = manejar(async (req) => {
   const { db, user, perfil } = await sesion(req);
-  const casa = await contar(
-    db
-      .from('reservas')
-      .select('id', { count: 'exact', head: true })
-      .eq('calle', perfil.calle)
-      .eq('numero', perfil.numero),
-  );
-
   let mensajesSinLeer = 0;
   if (esAdmin(user)) {
     try {
@@ -35,7 +27,6 @@ export const GET = manejar(async (req) => {
     email: user.email,
     calle: perfil.calle,
     numero: perfil.numero,
-    reservasCasa: casa,
     esAdmin: esAdmin(user),
     mensajesSinLeer,
   });

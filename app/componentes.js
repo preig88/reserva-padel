@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { hhmm } from '@/lib/fechas';
+import { api } from '@/lib/cliente';
 import { textoFecha, urlApp } from '@/lib/formato';
 
 // Ventanas abiertas (la última es la de arriba) y control del botón «atrás» del móvil.
@@ -126,5 +127,37 @@ export function InstalarApp({ instalar, alInstalar }) {
         </p>
       )}
     </div>
+  );
+}
+
+// Confirmación para anular una reserva (se usa en «Mis reservas» y en «Reservar»)
+export function ConfirmarAnular({ reserva, cerrar, hecho }) {
+  const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
+
+  async function anular() {
+    setError('');
+    setEnviando(true);
+    try {
+      await api(`/api/reservas/${reserva.id}`, { method: 'DELETE' });
+      hecho();
+    } catch (e) {
+      if (e.status === 404) return hecho(); // ya no existía
+      setError(e.message);
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <Hoja cerrar={cerrar}>
+      <h2>¿Anular esta reserva?</h2>
+      <Horario fecha={reserva.fecha} ini={reserva.ini} fin={reserva.ini + reserva.duracion} />
+      <p className="resumen">La hora quedará libre para otros vecinos.</p>
+      {error && <p className="fila-error">{error}</p>}
+      <button className="boton rojo" onClick={anular} disabled={enviando}>
+        {enviando ? 'Anulando…' : 'Sí, anular reserva'}
+      </button>
+      <button className="boton claro" onClick={cerrar}>No, mantenerla</button>
+    </Hoja>
   );
 }

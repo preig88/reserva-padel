@@ -6,7 +6,8 @@ import {
 } from '@/lib/fechas';
 import { MESES, SEMANA, textoFecha, trozos } from '@/lib/formato';
 import { api } from '@/lib/cliente';
-import { Hoja, Horario } from './componentes';
+import { estadoHora } from '@/lib/horas';
+import { Hoja, Horario, ConfirmarAnular } from './componentes';
 
 // Horas de inicio posibles: 8:00, 8:30 ... 21:30
 const INICIOS = [];
@@ -18,7 +19,7 @@ export default function TabReservar({ perfil, activa, alReservar }) {
   const [duracion, setDuracion] = useState(90);
   const [reservas, setReservas] = useState([]);
   const [errorCarga, setErrorCarga] = useState('');
-  const [hoja, setHoja] = useState(null); // info | reservar | ok
+  const [hoja, setHoja] = useState(null); // info | anular | reservar | ok
   const tira = useRef(null);
 
   // Hora actual (se refresca cada minuto)
@@ -35,10 +36,16 @@ export default function TabReservar({ perfil, activa, alReservar }) {
     if (hoy && (!fecha || fecha < hoy)) setFecha(hoy);
   }, [hoy, fecha]);
 
+  // Día que se está viendo: si llega tarde la respuesta de otro día, se ignora
+  const fechaRef = useRef(null);
+  fechaRef.current = fecha;
+
   const cargar = useCallback(async () => {
     if (!fecha) return;
+    const pedida = fecha;
     try {
-      const j = await api(`/api/reservas?fecha=${fecha}`);
+      const j = await api(`/api/reservas?fecha=${pedida}`);
+      if (fechaRef.current !== pedida) return;
       setReservas(j.reservas);
       setErrorCarga('');
     } catch (e) {
@@ -80,14 +87,16 @@ export default function TabReservar({ perfil, activa, alReservar }) {
 
   function estado(inicio) {
     const pasada = fecha < hoy || (fecha === hoy && inicio <= ahora.minutos);
-    const reserva = reservas.find((r) => inicio < r.fin && inicio + duracion > r.ini);
-    return { pasada, reserva };
+    return estadoHora({ inicio, duracion, reservas, pasada });
   }
 
   function pulsar(inicio) {
-    const { reserva } = estado(inicio);
-    setHoja(reserva ? { tipo: 'info', reserva } : { tipo: 'reservar', inicio });
+    const { tipo, reserva } = estado(inicio);
+    setHoja(reserva ? { tipo: 'info', motivo: tipo, reserva, duracion } : { tipo: 'reservar', inicio });
   }
+
+  // Una reserva ya terminada no se puede anular
+  const terminada = (r) => fecha < hoy || (fecha === hoy && r.fin <= ahora.minutos);
 
   return (
     <main className="contenido" hidden={!activa}>
@@ -129,16 +138,11 @@ export default function TabReservar({ perfil, activa, alReservar }) {
 
       <div className="horas">
         {INICIOS.map((inicio) => {
-          const { pasada, reserva } = estado(inicio);
-          if (reserva) {
-            return (
-              <button key={inicio} className="hora ocupada" onClick={() => pulsar(inicio)}>
-                {hhmm(inicio)}
-              </button>
-            );
-          }
+          const { tipo } = estado(inicio);
+          // reservada: tachada en rojizo · solapa: tachada en gris (con esta duración chocaría)
+          const clase = tipo === 'reservada' ? 'hora ocupada' : tipo === 'solapa' ? 'hora solapa' : 'hora';
           return (
-            <button key={inicio} className="hora" disabled={pasada} onClick={() => pulsar(inicio)}>
+            <button key={inicio} className={clase} disabled={tipo === 'pasada'} onClick={() => pulsar(inicio)}>
               {hhmm(inicio)}
             </button>
           );
@@ -147,17 +151,50 @@ export default function TabReservar({ perfil, activa, alReservar }) {
 
       {errorCarga && <p className="aviso error">{errorCarga}</p>}
       <p className="aviso">
-        Las horas tachadas ya están reservadas: púlsalas para ver qué casa las tiene. Las horas en gris claro ya han pasado.
+        <b className="leyenda-roja">Tachada en rojo:</b> reservada (púlsala para ver qué casa).{' '}
+        <b>Tachada en gris:</b> con la duración elegida chocaría con una reserva.{' '}
+        <b>Gris claro:</b> ya ha pasado.
       </p>
 
       {hoja?.tipo === 'info' && (
         <Hoja cerrar={() => setHoja(null)}>
-          <h2 className="reservada">Hora reservada</h2>
+          {hoja.motivo === 'solapa' ? (
+            <>
+              <h2>No cabe con {hoja.duracion} min</h2>
+              <p className="resumen">Esa hora chocaría con esta reserva. Prueba con una duración menor.</p>
+            </>
+          ) : (
+            <h2 className="reservada">Hora reservada</h2>
+          )}
           <Horario fecha={fecha} ini={hoja.reserva.ini} fin={hoja.reserva.fin} />
           <p className="quien">Calle {hoja.reserva.calle}, nº {hoja.reserva.numero}</p>
           {hoja.reserva.propia && <p className="resumen">Es de tu casa.</p>}
+          {hoja.reserva.propia && hoja.reserva.id && !terminada(hoja.reserva) && (
+            <button className="boton rojo" onClick={() => setHoja({ tipo: 'anular', reserva: hoja.reserva })}>
+              Anular reserva
+            </button>
+          )}
           <button className="boton claro" onClick={() => setHoja(null)}>Cerrar</button>
         </Hoja>
+      )}
+
+      {hoja?.tipo === 'anular' && (
+        <ConfirmarAnular
+          reserva={{
+            id: hoja.reserva.id,
+            fecha,
+            ini: hoja.reserva.ini,
+            duracion: hoja.reserva.fin - hoja.reserva.ini,
+          }}
+          cerrar={() => setHoja(null)}
+          hecho={() => {
+            // las horas vuelven a quedar libres al momento, y se refresca todo
+            setReservas((l) => l.filter((x) => x.id !== hoja.reserva.id));
+            setHoja(null);
+            cargar();
+            alReservar?.();
+          }}
+        />
       )}
 
       {hoja?.tipo === 'reservar' && (

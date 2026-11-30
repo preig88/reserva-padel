@@ -1,18 +1,10 @@
 import {
   APERTURA, ULTIMO_INICIO, DURACIONES, finReserva, MAX_DIAS_ADELANTE, MAX_MINUTOS_SEMANA, TZ, textoDuracion,
-  ahoraMadrid, esFecha, lunesDe, madridAUtc, sumarDias,
+  ahoraMadrid, esFecha, lunesDe, madridAUtc, minutosDelDia, sumarDias,
 } from '@/lib/fechas';
 import { ErrorApi, json, manejar, sesion } from '@/lib/servidor';
 
 export const dynamic = 'force-dynamic';
-
-function minutosDelDia(iso) {
-  const f = new Intl.DateTimeFormat('en-GB', {
-    timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-  });
-  const [h, m] = f.format(new Date(iso)).split(':').map(Number);
-  return h * 60 + m;
-}
 
 // Reservas de un día. Nunca se envía el nombre: solo calle y número.
 export const GET = manejar(async (req) => {
@@ -24,7 +16,7 @@ export const GET = manejar(async (req) => {
   const hasta = madridAUtc(sumarDias(fecha, 1), 0).toISOString();
   const { data, error } = await db
     .from('reservas')
-    .select('inicio, fin, calle, numero')
+    .select('id, inicio, fin, calle, numero')
     .lt('inicio', hasta)
     .gt('fin', desde)
     .order('inicio');
@@ -37,12 +29,15 @@ export const GET = manejar(async (req) => {
         ? Math.round((Date.parse(r.inicio) - Date.parse(desde)) / 60000)
         : minutosDelDia(r.inicio);
       const fin = ini + Math.round((Date.parse(r.fin) - Date.parse(r.inicio)) / 60000);
+      const propia = r.calle === perfil.calle && r.numero === perfil.numero;
       return {
-      ini,
-      fin,
-      calle: r.calle,
-      numero: r.numero,
-      propia: r.calle === perfil.calle && r.numero === perfil.numero,
+        // El identificador solo se envía para las reservas de tu casa (sirve para anularlas)
+        ...(propia ? { id: r.id } : {}),
+        ini,
+        fin,
+        calle: r.calle,
+        numero: r.numero,
+        propia,
       };
     }),
   });

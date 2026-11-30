@@ -126,6 +126,13 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   background: #fdf2f1;
   font-weight: 500;
 }
+.hora.solapa {
+  color: #b4bcc2;
+  text-decoration: line-through;
+  border-color: #e4e8ea;
+  background: var(--blanco);
+  font-weight: 500;
+}
 .hora:disabled {
   color: #c9d0d4;
   border-color: #e6eaec;
@@ -348,3 +355,6 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .mensaje-texto { margin: 12px 0 14px; font-size: 16px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
 .mensaje-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .mensaje-acciones .boton.pequeno { margin-top: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+
+.leyenda-roja { color: #b9706a; }
+.resumen-mis { margin: 0; font-size: 13.5px; color: var(--suave); line-height: 1.4; }
