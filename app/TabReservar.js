@@ -246,6 +246,7 @@ function Confirmar({ perfil, fecha, inicio, duracion, cerrar, hecho, conflicto }
       <h2>Reservar pista</h2>
       <Horario fecha={fecha} ini={inicio} fin={finReserva(inicio, duracion)} />
       <p className="resumen">Se reserva para tu casa: calle {perfil.calle}, nº {perfil.numero}.</p>
+      <p className="ayuda">Si no puedes asistir, no olvides cancelar tu reserva</p>
       {error && <p className="fila-error">{error}</p>}
       <button className="boton verde" onClick={reservar} disabled={enviando}>
         {enviando ? 'Reservando…' : 'Confirmar reserva'}

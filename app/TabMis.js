@@ -1,8 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { textoDuracion } from '@/lib/fechas';
 import { Horario, ConfirmarAnular } from './componentes';
+
+// 900 -> «15 h», 930 -> «15 h 30 min», 0 -> «0 h»
+function textoHoras(min) {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m === 0 ? `${h} h` : h === 0 ? `${m} min` : `${h} h ${m} min`;
+}
 
 // La lista se carga en App en cuanto inicias sesión, para que aparezca al instante
 export default function TabMis({ lista, resumen, error, recargar, quitar }) {
@@ -12,8 +18,8 @@ export default function TabMis({ lista, resumen, error, recargar, quitar }) {
     <main className="contenido">
       {resumen && (
         <p className="resumen-mis">
-          Esta semana: {textoDuracion(resumen.usadosSemana)} de {textoDuracion(resumen.maximoSemana)} ·
-          Total: {resumen.total} {resumen.total === 1 ? 'reserva' : 'reservas'}
+          {resumen.total} {resumen.total === 1 ? 'reserva' : 'reservas'} · {textoHoras(resumen.minutosJugados)}{' '}
+          {resumen.minutosJugados === 60 ? 'jugada' : 'jugadas'}
         </p>
       )}
       <h2 className="titulo-seccion" style={{ marginTop: 14 }}>Reservas de tu casa</h2>
