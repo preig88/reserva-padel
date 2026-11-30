@@ -3,11 +3,10 @@
 import { useState } from 'react';
 import { Horario, ConfirmarAnular } from './componentes';
 
-// 900 -> «15 h», 930 -> «15 h 30 min», 0 -> «0 h»
-function textoHoras(min) {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return m === 0 ? `${h} h` : h === 0 ? `${m} min` : `${h} h ${m} min`;
+// 900 -> «15», 930 -> «15,5», 0 -> «0» (horas, con coma decimal)
+function horas(min) {
+  const h = min / 60;
+  return Number.isInteger(h) ? String(h) : h.toFixed(1).replace('.', ',');
 }
 
 // La lista se carga en App en cuanto inicias sesión, para que aparezca al instante
@@ -17,10 +16,16 @@ export default function TabMis({ lista, resumen, error, recargar, quitar }) {
   return (
     <main className="contenido">
       {resumen && (
-        <p className="resumen-mis">
-          {resumen.total} {resumen.total === 1 ? 'reserva' : 'reservas'} · {textoHoras(resumen.minutosJugados)}{' '}
-          {resumen.minutosJugados === 60 ? 'jugada' : 'jugadas'}
-        </p>
+        <div className="resumen-tarjeta">
+          <div className="dato-resumen">
+            <b>{resumen.total}</b>
+            <span>{resumen.total === 1 ? 'reserva' : 'reservas'}</span>
+          </div>
+          <div className="dato-resumen">
+            <b>{horas(resumen.minutosJugados)}</b>
+            <span>{resumen.minutosJugados === 60 ? 'hora jugada' : 'horas jugadas'}</span>
+          </div>
+        </div>
       )}
       <h2 className="titulo-seccion" style={{ marginTop: 14 }}>Reservas de tu casa</h2>
       {error && <p className="aviso error">{error}</p>}

@@ -357,4 +357,31 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .mensaje-acciones .boton.pequeno { margin-top: 0; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 
 .leyenda-roja { color: #b9706a; }
-.resumen-mis { margin: 0; font-size: 13.5px; color: var(--suave); line-height: 1.4; }
+/* Resumen de «Mis reservas»: dos datos en una tarjeta sencilla */
+.resumen-tarjeta {
+  display: flex;
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+.dato-resumen { flex: 1; padding: 12px 8px 11px; text-align: center; }
+.dato-resumen + .dato-resumen { border-left: 1px solid var(--borde); }
+.dato-resumen b { display: block; font-size: 28px; line-height: 1.1; font-weight: 700; color: var(--marino); letter-spacing: -0.5px; }
+.dato-resumen span { display: block; margin-top: 3px; font-size: 13px; color: var(--suave); }
+
+/* Aviso al reservar: recuadro suave, sin rojo */
+.aviso-cancelar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 4px;
+  padding: 12px 14px;
+  background: #eef3f7;
+  border: 1px solid #dbe5ec;
+  border-radius: 8px;
+  color: var(--texto);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.aviso-cancelar svg { flex: 0 0 auto; color: var(--marino); }
