@@ -8,6 +8,7 @@ import { Hoja, InstalarApp } from './componentes';
 
 export default function TabPerfil({ perfil, error, instalar, alInstalar }) {
   const [confirmar, setConfirmar] = useState(false);
+  const [contacto, setContacto] = useState(false);
   const [avisoCompartir, setAvisoCompartir] = useState('');
 
   // Abre el menú de compartir del móvil (WhatsApp, etc.); si no existe, copia el enlace
@@ -70,7 +71,12 @@ export default function TabPerfil({ perfil, error, instalar, alInstalar }) {
       <button className="boton claro grande" onClick={salir}>Cerrar sesión</button>
       <button className="boton rojo-borde" onClick={() => setConfirmar(true)}>Eliminar perfil</button>
 
+      <button className="enlace-pequeno" onClick={() => setContacto(true)}>
+        ¿Algo no va bien? Escríbenos
+      </button>
+
       {confirmar && <ConfirmarEliminar cerrar={() => setConfirmar(false)} />}
+      {contacto && <Contactar cerrar={() => setContacto(false)} />}
     </main>
   );
 }
@@ -116,6 +122,55 @@ function ConfirmarEliminar({ cerrar }) {
         {enviando ? 'Eliminando…' : 'Sí, eliminar mi perfil'}
       </button>
       <button className="boton claro" onClick={cerrar}>No, volver</button>
+    </Hoja>
+  );
+}
+
+function Contactar({ cerrar }) {
+  const [texto, setTexto] = useState('');
+  const [error, setError] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [enviado, setEnviado] = useState(false);
+
+  async function enviar() {
+    if (texto.trim().length < 3) return setError('Escribe tu mensaje.');
+    setError('');
+    setEnviando(true);
+    try {
+      await api('/api/contacto', { method: 'POST', body: JSON.stringify({ mensaje: texto }) });
+      setEnviado(true);
+    } catch (e) {
+      setError(e.message);
+      setEnviando(false);
+    }
+  }
+
+  if (enviado) {
+    return (
+      <Hoja cerrar={cerrar}>
+        <h2 className="confirmada">¡Mensaje enviado!</h2>
+        <p className="resumen">Gracias. Te responderemos al email de tu cuenta.</p>
+        <button className="boton" onClick={cerrar}>Cerrar</button>
+      </Hoja>
+    );
+  }
+
+  return (
+    <Hoja cerrar={cerrar}>
+      <h2>¿Algo no va bien?</h2>
+      <p className="resumen">Cuéntanos qué ha pasado y te lo miramos. Te responderemos a tu email.</p>
+      <textarea
+        value={texto}
+        maxLength={1500}
+        onChange={(e) => setTexto(e.target.value)}
+        placeholder="Escribe aquí tu mensaje"
+        autoFocus
+      />
+      {error && <p className="fila-error">{error}</p>}
+      <button className="boton" onClick={enviar} disabled={enviando}>
+        {enviando ? 'Enviando…' : 'Enviar mensaje'}
+      </button>
+      <button className="boton claro" onClick={cerrar}>Cancelar</button>
     </Hoja>
   );
 }
