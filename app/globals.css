@@ -33,7 +33,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .cabecera h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
 
-.contenido { padding: 16px 15px calc(40px + env(safe-area-inset-bottom)); }
+.contenido { padding: 16px 15px 40px; }
 
 /* Tira de días */
 .dias {
@@ -120,16 +120,16 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .hora.sel { background: var(--marino); border-color: var(--marino); color: #fff; }
 .hora.ocupada {
-  color: var(--tachado);
+  color: #b9706a;
   text-decoration: line-through;
-  border-color: #e4e8ea;
-  background: var(--blanco);
+  border-color: #efd2cf;
+  background: #fdf2f1;
   font-weight: 500;
 }
 .hora:disabled {
-  color: #c3cace;
-  border-color: #e9edef;
-  background: #f7f8f9;
+  color: #c9d0d4;
+  border-color: #e6eaec;
+  background: #f2f4f5;
   font-weight: 500;
   cursor: default;
 }
@@ -313,3 +313,25 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .caja-aviso b { font-size: 17px; color: #b3261e; }
 .caja-aviso .boton { margin-top: 4px; }
 .caja-aviso .ok { color: #1b6e3c; font-weight: 600; }
+
+/* Administrador: total y calles */
+.total-registros { text-align: center; margin-bottom: 6px; }
+.total-registros b { display: block; font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -1px; }
+.total-registros span { display: block; margin-top: 4px; font-size: 15px; color: var(--suave); }
+.total-registros .desglose { font-size: 14px; }
+.titulo-calle { display: flex; justify-content: space-between; align-items: baseline; margin: 24px 0 10px; font-size: 18px; font-weight: 700; }
+.titulo-calle span { font-size: 14px; font-weight: 600; color: var(--suave); }
+
+/* Contactar (abajo del perfil) */
+.enlace-pequeno { display: block; margin: 22px auto 0; background: none; border: 0; padding: 10px; font-size: 14px; color: var(--suave); text-decoration: underline; }
+.hoja textarea {
+  width: 100%;
+  min-height: 130px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--texto);
+  resize: vertical;
+}

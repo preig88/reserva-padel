@@ -115,7 +115,7 @@ export function InstalarApp({ instalar, alInstalar }) {
           <ol className="pasos">
             <li>Pulsa <b>Compartir</b> <IconoCompartir /></li>
             <li>Desliza hacia arriba y pulsa <b>Añadir a pantalla de inicio</b></li>
-            <li>Deja activado <b>Abrir como app web</b> y pulsa <b>Añadir</b></li>
+            <li>Pulsa <b>Añadir</b></li>
           </ol>
         </>
       )}

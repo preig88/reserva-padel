@@ -6,6 +6,7 @@ Web para reservar la pista de pádel de la urbanización. Next.js + Supabase + V
 - Máximo 3 cuentas por casa y 4 h 30 min de reservas por casa y semana (lunes a domingo).
 - Se puede reservar hasta 14 días vista, de 8:00 a 21:30 de inicio (la reserva se muestra hasta las 22:00). Las reservas solo muestran calle y número, nunca el nombre.
 - App instalable (PWA).
+- Botón «Escríbenos» en Perfil: el mensaje llega por correo (Resend) a `CONTACTO_EMAIL`.
 
 ## Puesta en marcha
 
@@ -17,4 +18,4 @@ Web para reservar la pista de pádel de la urbanización. Next.js + Supabase + V
 5. En Vercel, importa este repositorio y añade las mismas variables de entorno.
 
 Las claves secretas (`SUPABASE_SERVICE_ROLE_KEY`, `CODIGO_URBANIZACION`) solo se usan en el servidor
-(`app/api/*`). No las subas a GitHub.
+(`app/api/*`). No las subas a GitHub. Para los mensajes de contacto hacen falta también `RESEND_API_KEY` y `CONTACTO_EMAIL` en Vercel.
