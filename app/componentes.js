@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { hhmm } from '@/lib/fechas';
-import { textoFecha } from '@/lib/formato';
+import { textoFecha, urlApp } from '@/lib/formato';
 
 // Ventanas abiertas (la última es la de arriba) y control del botón «atrás» del móvil.
 // Al abrir una ventana se añade una entrada al historial: si se pulsa «atrás», se cierra la
@@ -62,18 +62,39 @@ export function Horario({ fecha, ini, fin, pequeno }) {
   );
 }
 
+// Icono «Compartir» de iPhone (cuadrado con flecha hacia arriba)
+const IconoCompartir = () => (
+  <svg className="icono-compartir" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"
+      fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
 // Instalar la app: botón automático si el navegador lo permite; si no, instrucciones cortas
 export function InstalarApp({ instalar, alInstalar }) {
   const [modo, setModo] = useState(null); // 'instalada' | 'ios' | 'otro'
+  const [enSafari, setEnSafari] = useState(true);
+  const [aviso, setAviso] = useState('');
 
   useEffect(() => {
+    const ua = navigator.userAgent;
     const standalone =
       window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const ios =
-      /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     setModo(standalone ? 'instalada' : ios ? 'ios' : 'otro');
+    // Safari de verdad: sin Chrome/Firefox/Edge ni navegadores internos de otras apps
+    setEnSafari(/Safari/.test(ua) && !/(CriOS|FxiOS|EdgiOS|OPiOS|GSA|FBAN|FBAV|Instagram|Line|Twitter|TikTok|Snapchat|MicroMessenger)/i.test(ua));
   }, []);
+
+  async function copiar() {
+    const url = urlApp();
+    try {
+      await navigator.clipboard.writeText(url);
+      setAviso('Enlace copiado. Abre Safari y pégalo en la barra de direcciones.');
+    } catch {
+      setAviso(`Copia este enlace y ábrelo en Safari: ${url}`);
+    }
+  }
 
   return (
     <div className="tarjeta">
@@ -82,9 +103,21 @@ export function InstalarApp({ instalar, alInstalar }) {
         <button className="boton" onClick={alInstalar}>Instalar app</button>
       )}
       {modo === 'ios' && !instalar && (
-        <p className="ayuda sin-margen">
-          En iPhone o iPad: pulsa <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.
-        </p>
+        <>
+          {!enSafari && (
+            <div className="caja-aviso">
+              <b>Primero ábrela en Safari.</b>
+              <span>En iPhone solo se puede instalar desde Safari.</span>
+              <button className="boton" onClick={copiar}>Copiar enlace</button>
+              {aviso ? <span className="ok">{aviso}</span> : <span>Pégalo en Safari y vuelve aquí.</span>}
+            </div>
+          )}
+          <ol className="pasos">
+            <li>Pulsa <b>Compartir</b> <IconoCompartir /></li>
+            <li>Desliza hacia arriba y pulsa <b>Añadir a pantalla de inicio</b></li>
+            <li>Pulsa <b>Añadir</b></li>
+          </ol>
+        </>
       )}
       {modo === 'otro' && !instalar && (
         <p className="ayuda sin-margen">

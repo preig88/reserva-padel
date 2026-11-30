@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api } from '@/lib/cliente';
+import { urlApp } from '@/lib/formato';
 import { supabaseCliente } from '@/lib/supabaseCliente';
 import { Hoja, InstalarApp } from './componentes';
 
@@ -12,13 +13,11 @@ export default function TabPerfil({ perfil, error, instalar, alInstalar }) {
   // Abre el menú de compartir del móvil (WhatsApp, etc.); si no existe, copia el enlace
   async function compartir() {
     setAvisoCompartir('');
-    // Dirección corta oficial (si se abre desde otra dirección de Vercel, se comparte esta igualmente)
-    const url = window.location.hostname.endsWith('vercel.app')
-      ? 'https://padeltikal.vercel.app'
-      : window.location.origin;
+    const url = urlApp();
     const texto =
       'Reserva la pista de pádel de Tikal III y IV desde esta app. ' +
-      'Para crear tu cuenta necesitarás la contraseña de la urbanización.';
+      'Para crear tu cuenta necesitarás la contraseña de la urbanización. ' +
+      'Si tienes iPhone, ábrelo en Safari para poder instalarla.';
     if (navigator.share) {
       try {
         await navigator.share({ title: 'Pádel Tikal III y IV', text: texto, url });
