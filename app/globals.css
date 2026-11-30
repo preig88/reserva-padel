@@ -33,7 +33,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .cabecera h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
 
-.contenido { padding: 16px 15px 40px; }
+.contenido { padding: 16px 15px calc(40px + env(safe-area-inset-bottom)); }
 
 /* Tira de días */
 .dias {
