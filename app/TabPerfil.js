@@ -49,12 +49,6 @@ export default function TabPerfil({ perfil, error, instalar, alInstalar }) {
             <Dato etiqueta="Calle" valor={perfil.calle} />
             <Dato etiqueta="Número" valor={perfil.numero} />
           </div>
-
-          <h2 className="titulo-seccion">Reservas</h2>
-          <div className="cifras una">
-            <Cifra n={perfil.reservasCasa} texto="reservas hechas por tu casa" />
-          </div>
-          <p className="ayuda">Cuentan las reservas de tu casa, sumando las de todas sus cuentas. Las anuladas no cuentan.</p>
         </>
       )}
 
@@ -85,13 +79,6 @@ const Dato = ({ etiqueta, valor }) => (
   <div className="dato">
     <span>{etiqueta}</span>
     <b>{valor}</b>
-  </div>
-);
-
-const Cifra = ({ n, texto }) => (
-  <div className="cifra">
-    <b>{n}</b>
-    <span>{texto}</span>
   </div>
 );
 

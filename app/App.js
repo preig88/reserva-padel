@@ -22,6 +22,7 @@ export default function App() {
   const [errorPerfil, setErrorPerfil] = useState('');
   const [instalar, setInstalar] = useState(null);
   const [mis, setMis] = useState(null);
+  const [resumenMis, setResumenMis] = useState(null);
   const [errorMis, setErrorMis] = useState('');
 
   // Sesión guardada en el móvil
@@ -37,7 +38,7 @@ export default function App() {
       setEstado((p) => (p === 'recuperar' ? p : data.session ? 'dentro' : 'fuera')));
     const { data } = sb.auth.onAuthStateChange((evento, session) => {
       if (evento === 'PASSWORD_RECOVERY') setEstado('recuperar');
-      else if (evento === 'SIGNED_OUT') { setEstado('fuera'); setPerfil(null); setMis(null); setPestana('reservar'); }
+      else if (evento === 'SIGNED_OUT') { setEstado('fuera'); setPerfil(null); setMis(null); setResumenMis(null); setPestana('reservar'); }
       else if (evento === 'SIGNED_IN') setEstado((p) => (p === 'recuperar' ? p : 'dentro'));
     });
     return () => data.subscription.unsubscribe();
@@ -68,7 +69,9 @@ export default function App() {
   // Mis reservas se carga nada más entrar (y se refresca al abrir la pestaña)
   const cargarMis = useCallback(async () => {
     try {
-      setMis((await api('/api/mis-reservas')).reservas);
+      const j = await api('/api/mis-reservas');
+      setMis(j.reservas);
+      setResumenMis(j.resumen);
       setErrorMis('');
     } catch (e) {
       setErrorMis(e.message);
@@ -126,6 +129,7 @@ export default function App() {
         {pestana === 'mis' && (
           <TabMis
             lista={mis}
+            resumen={resumenMis}
             error={errorMis}
             recargar={cargarMis}
             quitar={(id) => setMis((l) => (l ? l.filter((r) => r.id !== id) : l))}
