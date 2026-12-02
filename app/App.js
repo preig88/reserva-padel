@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/cliente';
+import { ahoraMadrid } from '@/lib/fechas';
 import { supabaseCliente } from '@/lib/supabaseCliente';
 import Auth, { NuevaContrasena } from './Auth';
 import TabReservar from './TabReservar';
 import TabMis from './TabMis';
 import TabPerfil from './TabPerfil';
 import TabAdmin from './TabAdmin';
+import AvisoReserva from './AvisoReserva';
 
 const PESTANAS = [
   ['reservar', 'Reservar'],
@@ -24,6 +26,7 @@ export default function App() {
   const [mis, setMis] = useState(null);
   const [resumenMis, setResumenMis] = useState(null);
   const [errorMis, setErrorMis] = useState('');
+  const [ahora, setAhora] = useState(null);
 
   // Sesión guardada en el móvil
   useEffect(() => {
@@ -43,6 +46,47 @@ export default function App() {
     });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // Hora actual (Madrid), para el aviso de «reserva en las próximas 2 horas»
+  useEffect(() => {
+    const poner = () => setAhora(ahoraMadrid());
+    poner();
+    const id = setInterval(poner, 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  // Al abrir la app desaparece la bolita roja del icono y las notificaciones pendientes
+  useEffect(() => {
+    const limpiar = () => {
+      try { Promise.resolve(navigator.clearAppBadge?.()).catch(() => {}); } catch {}
+      navigator.serviceWorker?.getRegistration?.()
+        .then((r) => r?.getNotifications?.())
+        .then((lista) => lista?.forEach((n) => n.close()))
+        .catch(() => {});
+    };
+    limpiar();
+    const alVolver = () => document.visibilityState === 'visible' && limpiar();
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
+  }, []);
+
+  // Tocar una notificación abre la app en «Mis reservas»
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    const alMensaje = (e) => { if (e.data?.tipo === 'abrir-mis') setPestana('mis'); };
+    navigator.serviceWorker.addEventListener('message', alMensaje);
+    return () => navigator.serviceWorker.removeEventListener('message', alMensaje);
+  }, []);
+  useEffect(() => {
+    if (estado !== 'dentro') return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('tab') === 'mis') {
+        setPestana('mis');
+        window.history.replaceState(window.history.state, '', url.pathname);
+      }
+    } catch {}
+  }, [estado]);
 
   // App instalable
   useEffect(() => {
@@ -125,6 +169,7 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <AvisoReserva mis={mis} ahora={ahora} />
         <TabReservar perfil={perfil} activa={pestana === 'reservar'} alReservar={cargarMis} />
         {pestana === 'mis' && (
           <TabMis

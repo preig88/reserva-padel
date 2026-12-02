@@ -6,6 +6,8 @@ Web para reservar la pista de pádel de la urbanización. Next.js + Supabase + V
 - Máximo 3 cuentas por casa y 4 h 30 min de reservas por casa y semana (lunes a domingo).
 - Se puede reservar hasta 14 días vista, de 8:00 a 21:30 de inicio (la reserva se muestra hasta las 22:00). Las reservas solo muestran calle y número, nunca el nombre.
 - App instalable (PWA).
+- Recordatorios: notificación push 2 horas antes de cada reserva (Web Push). Supabase (`pg_cron` + `pg_net`) llama cada 5 minutos a `/api/cron/recordatorios`; ver `supabase/recordatorios.sql`.
+- Cartel en la app si tienes una reserva en las próximas 2 horas (funciona sin notificaciones).
 - Botón «Escríbenos» en Perfil: el mensaje se guarda y el administrador lo lee en la pestaña Admin (`supabase/mensajes.sql`).
 
 ## Puesta en marcha
