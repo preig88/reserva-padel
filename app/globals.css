@@ -385,3 +385,26 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   line-height: 1.35;
 }
 .aviso-cancelar svg { flex: 0 0 auto; color: var(--marino); }
+
+/* Cartel «tienes una reserva en las próximas 2 horas» */
+.aviso-reserva {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 12px 15px 0;
+  padding: 13px 10px 13px 14px;
+  background: #e8f0f6;
+  border: 1px solid #c9dae6;
+  border-radius: 8px;
+  color: var(--texto);
+}
+.aviso-reserva > svg { flex: 0 0 auto; margin-top: 1px; color: var(--marino); }
+.aviso-reserva-texto { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.aviso-reserva-texto b { font-size: 15.5px; line-height: 1.3; }
+.aviso-reserva-texto span { font-size: 13px; color: var(--suave); line-height: 1.35; }
+.aviso-reserva-cerrar { flex: 0 0 auto; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 50%; color: var(--suave); padding: 0; }
+
+/* Recordatorios del perfil */
+.recordatorios-ok { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-weight: 700; color: #1b7a3d; }
+.enlaces-fila { display: flex; gap: 6px; margin-top: 6px; }
+.enlaces-fila .enlace { padding: 8px 6px; font-size: 14px; }

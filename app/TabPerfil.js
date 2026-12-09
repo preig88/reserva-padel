@@ -5,6 +5,7 @@ import { api } from '@/lib/cliente';
 import { urlApp } from '@/lib/formato';
 import { supabaseCliente } from '@/lib/supabaseCliente';
 import { Hoja, InstalarApp } from './componentes';
+import Recordatorios from './Recordatorios';
 
 export default function TabPerfil({ perfil, error, instalar, alInstalar }) {
   const [confirmar, setConfirmar] = useState(false);
@@ -35,7 +36,18 @@ export default function TabPerfil({ perfil, error, instalar, alInstalar }) {
     }
   }
 
-  const salir = () => supabaseCliente().auth.signOut();
+  // Al cerrar sesión, este móvil deja de recibir los recordatorios de esta cuenta
+  async function salir() {
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration?.();
+      const sub = await reg?.pushManager?.getSubscription();
+      if (sub) {
+        await api('/api/push/suscribir', { method: 'DELETE', body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {});
+        await sub.unsubscribe().catch(() => {});
+      }
+    } catch {}
+    supabaseCliente().auth.signOut();
+  }
 
   return (
     <main className="contenido">
@@ -51,6 +63,9 @@ export default function TabPerfil({ perfil, error, instalar, alInstalar }) {
           </div>
         </>
       )}
+
+      <h2 className="titulo-seccion">Recordatorios</h2>
+      <Recordatorios />
 
       <h2 className="titulo-seccion">Instalar la app</h2>
       <InstalarApp instalar={instalar} alInstalar={alInstalar} />
