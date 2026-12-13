@@ -93,20 +93,6 @@ export default function Recordatorios() {
     }
   }
 
-  async function probar() {
-    setError('');
-    setAviso('');
-    setTrabajando(true);
-    try {
-      await api('/api/push/probar', { method: 'POST' });
-      setAviso('Prueba enviada: te llegará una notificación en unos segundos.');
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setTrabajando(false);
-    }
-  }
-
   return (
     <div className="tarjeta">
       {estado === 'cargando' && <p className="ayuda sin-margen">Comprobando…</p>}
@@ -130,7 +116,6 @@ export default function Recordatorios() {
           </p>
           <p className="ayuda">Te avisamos 2 horas antes de cada reserva de tu casa.</p>
           <div className="enlaces-fila">
-            <button className="enlace" onClick={probar} disabled={trabajando}>Enviar una prueba</button>
             <button className="enlace" onClick={desactivar} disabled={trabajando}>Desactivar</button>
           </div>
         </>
